@@ -18,8 +18,16 @@ def _load_env_file():
 _load_env_file()
 
 
+IS_PRODUCTION = bool(os.getenv("RENDER"))  # Render sets this variable automatically
+if IS_PRODUCTION and not os.getenv("SECRET_KEY"):
+    raise RuntimeError("SECRET_KEY must be set in the hosting dashboard before the site can start.")
+
+
 class Config:
     SECRET_KEY = os.getenv("SECRET_KEY", "dev-only-change-me")
+    SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SAMESITE = "Lax"
+    SESSION_COOKIE_SECURE = IS_PRODUCTION  # cookies only over HTTPS when live
     DB_PATH = BASE_DIR / "database" / "civicfix.db"
     UPLOAD_DIR = BASE_DIR / "uploads"
     MAX_CONTENT_LENGTH = 8 * 1024 * 1024  # 8 MB upload limit

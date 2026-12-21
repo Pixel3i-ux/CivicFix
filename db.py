@@ -130,3 +130,19 @@ def _seed(app):
             level, reasons = priority.score(text, cat)
             add_complaint(db, description=text, category=cat, confidence=conf, priority=level,
                           reasons=reasons, address=place, lat=lat, lng=lng, status=status, name="Demo")
+
+
+def ensure_admin(app):
+    """Hosting without a shell: create the first admin from ADMIN_USERNAME / ADMIN_PASSWORD settings.
+    Only runs when there are no users yet, so it never overwrites an existing account."""
+    import os
+    from werkzeug.security import generate_password_hash
+    username, password = os.getenv("ADMIN_USERNAME", "").strip(), os.getenv("ADMIN_PASSWORD", "")
+    if not username or len(password) < 8:
+        return
+    con = sqlite3.connect(app.config["DB_PATH"])
+    if con.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 0:
+        con.execute("INSERT INTO users (username, password_hash, role) VALUES (?, ?, 'admin')",
+                    (username, generate_password_hash(password)))
+        con.commit()
+    con.close()

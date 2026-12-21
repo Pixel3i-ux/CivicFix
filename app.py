@@ -15,6 +15,7 @@ app = Flask(__name__)
 app.config.from_object(Config)
 app.teardown_appcontext(db.close_db)
 db.init_db(app)
+db.ensure_admin(app)
 app.register_blueprint(admin_bp)
 
 

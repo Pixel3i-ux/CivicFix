@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Staff login · CivicFix{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <span class="tag">Staff area</span>
+  <h1>Sign in</h1>
+  <p class="muted">For municipal administrators and department staff.</p>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input name="username" placeholder="Username" required autofocus autocomplete="username">
+    <input name="password" type="password" placeholder="Password" required autocomplete="current-password">
+    <button class="btn primary" type="submit">Sign in</button>
+  </form>
+</section>
+{% endblock %}

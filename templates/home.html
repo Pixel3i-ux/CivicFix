@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}CivicFix · Fix your neighbourhood, faster{% endblock %}
+{% block content %}
+<section class="landing-hero">
+  <div class="lh-text">
+    <span class="tag">✦ AI-powered civic reporting</span>
+    <h1 class="display">Fix your neighbourhood, <span class="grad">faster.</span></h1>
+    <p class="lead">Report potholes, garbage, broken lights and leaks in under a minute. CivicFix sorts every report with AI and sends it to the right department, so problems get fixed instead of forgotten.</p>
+    <div class="cta-row">
+      <a class="btn primary big-btn" href="{{ url_for('report') }}">Report an issue →</a>
+      <a class="btn big-btn" href="{{ url_for('track') }}">Track a report</a>
+    </div>
+    <p class="muted small-text">No account needed · Takes about a minute · Free</p>
+  </div>
+  <div class="lh-visual" aria-hidden="true">
+    <div class="mock">
+      <div class="mock-top"><span class="tag">CF-8F2A91C4</span><span class="badge p-high">High</span></div>
+      <h3>Roads issue</h3>
+      <p class="muted">Deep pothole near the bus stop is causing vehicles to swerve.</p>
+      <div class="mock-ai"><span class="spark">✦</span> AI category <strong>Roads</strong> <span class="muted">· 92% confident</span></div>
+      <div class="bar"><i style="width: 92%"></i></div>
+      <ol class="timeline mini">
+        <li><strong>Submitted</strong><span class="muted">Routed to Roads &amp; Infrastructure</span></li>
+        <li><strong>In Progress</strong><span class="muted">Crew assigned</span></li>
+      </ol>
+    </div>
+    <div class="float-chip c1">📍 Pinned on map</div>
+    <div class="float-chip c2">📷 Photo checked by AI</div>
+  </div>
+</section>
+
+<section class="stats-strip">
+  <div><strong>{{ stats.total }}</strong><span>reports received</span></div>
+  <div><strong>{{ stats.resolved }}</strong><span>resolved</span></div>
+  <div><strong>{{ stats.rate }}%</strong><span>resolution rate</span></div>
+  <div><strong>{{ stats.departments }}</strong><span>departments connected</span></div>
+</section>
+
+<section class="section">
+  <span class="tag">How it works</span>
+  <h2 class="section-title">From complaint to fixed, in three steps</h2>
+  <div class="steps">
+    <div class="step card"><span class="num big">1</span><h3>Report</h3><p class="muted">Describe the problem, drop a pin on the map and add a photo. The AI reads it as you type.</p></div>
+    <div class="step card"><span class="num big">2</span><h3>AI sorts it</h3><p class="muted">Category, priority and duplicates are detected automatically and sent to the right department.</p></div>
+    <div class="step card"><span class="num big">3</span><h3>Track it</h3><p class="muted">Follow progress with your ticket ID until the issue is resolved.</p></div>
+  </div>
+</section>
+
+<section class="section">
+  <span class="tag">Built for citizens and authorities</span>
+  <h2 class="section-title">Everything needed to close the loop</h2>
+  <div class="features">
+    <div class="feature"><span class="ficon">🧠</span><h3>AI classification</h3><p class="muted">A trained model recognises the issue type, even from short or mixed-language messages.</p></div>
+    <div class="feature"><span class="ficon">⚡</span><h3>Explainable priority</h3><p class="muted">Every priority comes with plain-English reasons, so staff can trust and audit it.</p></div>
+    <div class="feature"><span class="ficon">🧩</span><h3>Duplicate detection</h3><p class="muted">Nearby, similar reports are linked together instead of flooding the queue.</p></div>
+    <div class="feature"><span class="ficon">🗺️</span><h3>Live map</h3><p class="muted">Pin exact locations and see every open issue on one colour-coded map.</p></div>
+    <div class="feature"><span class="ficon">📷</span><h3>Photo analysis</h3><p class="muted">Gemini checks uploaded photos and rates how serious the problem looks.</p></div>
+    <div class="feature"><span class="ficon">🏛️</span><h3>Department routing</h3><p class="muted">Each report reaches the team responsible, with a full history of every update.</p></div>
+  </div>
+</section>
+
+<section class="cta-band">
+  <h2>See something that needs fixing?</h2>
+  <p>It takes a minute, and it helps everyone on your street.</p>
+  <a class="btn big-btn light" href="{{ url_for('report') }}">Report an issue →</a>
+</section>
+{% endblock %}

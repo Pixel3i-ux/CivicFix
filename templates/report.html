@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Report an issue · CivicFix{% endblock %}
+{% block content %}
+{% set f = form or {} %}
+<section class="hero">
+  <span class="tag">Citizen reporting</span>
+  <h1>Report a civic issue in under a minute.</h1>
+  <p class="muted">Describe it, pin it on the map, add a photo. Our AI sorts the category and priority for you.</p>
+</section>
+
+<form method="post" enctype="multipart/form-data" class="split" id="report-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="stack">
+    <div class="card">
+      <h2><span class="num">1</span> What is the problem?</h2>
+      <textarea name="description" id="description" rows="4" maxlength="1000" required
+        placeholder="e.g. Deep pothole near the bus stop, two bikes skidded here this week">{{ f.get('description','') }}</textarea>
+    </div>
+    <div class="card">
+      <h2><span class="num">2</span> Where is it?</h2>
+      <div class="row-actions">
+        <button type="button" class="btn small" id="locate">Use my location</button>
+        <span class="muted small-text">or click the map to drop a pin</span>
+      </div>
+      <div id="map"></div>
+      <input name="address" id="address" placeholder="Address or landmark" value="{{ f.get('address','') }}">
+      <input type="hidden" name="lat" id="lat" value="{{ f.get('lat','') }}">
+      <input type="hidden" name="lng" id="lng" value="{{ f.get('lng','') }}">
+    </div>
+    <div class="card">
+      <h2><span class="num">3</span> Add a photo <span class="muted">(optional)</span></h2>
+      <label class="drop" id="drop">
+        <input type="file" name="photo" id="photo" accept="image/*" hidden>
+        <img id="preview" alt="" hidden>
+        <span id="drop-text">Click to choose a photo · JPG or PNG up to 8 MB</span>
+      </label>
+    </div>
+    <div class="card">
+      <h2><span class="num">4</span> Your details <span class="muted">(optional)</span></h2>
+      <div class="two">
+        <input name="name" placeholder="Your name" maxlength="80" value="{{ f.get('name','') }}">
+        <input name="contact" placeholder="Phone or email" maxlength="80" value="{{ f.get('contact','') }}">
+      </div>
+    </div>
+    <button class="btn primary big" type="submit">Submit report</button>
+  </div>
+
+  <aside class="card ai-panel" id="ai-panel">
+    <div class="ai-head"><span class="spark">✦</span> AI preview</div>
+    <p class="muted" id="ai-empty">Start describing the problem and the AI will suggest a category and priority here.</p>
+    <div id="ai-result" hidden>
+      <div class="kv"><span>Category</span><strong id="ai-cat"></strong></div>
+      <div class="kv"><span>Confidence</span><strong id="ai-conf"></strong></div>
+      <div class="bar"><i id="ai-bar"></i></div>
+      <div class="kv"><span>Priority</span><span class="badge" id="ai-pri"></span></div>
+      <ul class="reasons" id="ai-reasons"></ul>
+    </div>
+  </aside>
+</form>
+{% endblock %}
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>window.CF = {center: {{ map_center|tojson }}, csrf: "{{ csrf_token }}", previewUrl: "{{ url_for('api_preview') }}"};</script>
+<script src="{{ url_for('static', filename='js/report.js') }}"></script>
+{% endblock %}

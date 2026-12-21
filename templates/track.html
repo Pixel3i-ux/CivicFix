@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Track a report · CivicFix{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <span class="tag">Track</span>
+  <h1>Where is my report?</h1>
+  <p class="muted">Enter the ticket ID you received when you submitted (for example CF-1A2B3C4D).</p>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input name="ticket_id" placeholder="CF-XXXXXXXX" required maxlength="20" autofocus>
+    <button class="btn primary" type="submit">Find report</button>
+  </form>
+</section>
+{% endblock %}

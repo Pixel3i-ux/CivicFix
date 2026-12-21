@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card narrow"><h1>{{ err.code }}</h1><p class="muted">{{ err.description }}</p>
+<a class="btn" href="{{ url_for('report') }}">Back to home</a></section>
+{% endblock %}

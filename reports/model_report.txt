@@ -1,0 +1,31 @@
+CivicFix complaint classifier report
+Examples: 170  {'Roads': 30, 'Garbage': 30, 'Lighting': 30, 'Drainage': 30, 'Water': 30, 'Other': 20}
+
+Word+char LogReg (USED BY APP)   accuracy = 72.4%   macro-F1 = 0.70
+Naive Bayes (original)           accuracy = 72.9%   macro-F1 = 0.66
+Logistic Regression              accuracy = 72.9%   macro-F1 = 0.67
+Linear SVM                       accuracy = 72.9%   macro-F1 = 0.67
+
+Best model by macro-F1 (fair to small classes): Word+char LogReg (USED BY APP)
+
+              precision    recall  f1-score   support
+
+    Drainage       0.66      0.70      0.68        30
+     Garbage       0.72      0.70      0.71        30
+    Lighting       0.76      0.87      0.81        30
+       Other       0.46      0.30      0.36        20
+       Roads       0.65      0.67      0.66        30
+       Water       0.94      0.97      0.95        30
+
+    accuracy                           0.72       170
+   macro avg       0.70      0.70      0.70       170
+weighted avg       0.71      0.72      0.71       170
+
+Confusion matrix (rows = true, columns = predicted)
+labels: Drainage, Garbage, Lighting, Other, Roads, Water
+[[21  2  1  1  4  1]
+ [ 3 21  0  4  2  0]
+ [ 0  0 26  1  3  0]
+ [ 3  4  5  6  2  0]
+ [ 5  2  1  1 20  1]
+ [ 0  0  1  0  0 29]]

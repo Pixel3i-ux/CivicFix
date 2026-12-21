@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}{{ c.ticket_id }} · CivicFix{% endblock %}
+{% block content %}
+{% if is_new %}<div class="flash success">Report submitted. Save your ticket ID: <strong>{{ c.ticket_id }}</strong></div>{% endif %}
+{% if c.duplicate_of %}
+<div class="flash warn">A similar open report already exists nearby (<a href="{{ url_for('ticket', ticket_id=c.duplicate_of) }}">{{ c.duplicate_of }}</a>). Yours is linked to it so authorities can see how many people are affected.</div>
+{% endif %}
+<section class="split">
+  <div class="stack">
+    <div class="card">
+      <div class="row-between">
+        <div><span class="tag">{{ c.ticket_id }}</span><h1>{{ c.category }} issue</h1></div>
+        <span class="badge p-{{ c.priority|lower }}">{{ c.priority }}</span>
+      </div>
+      <p>{{ c.description }}</p>
+      <p class="muted">{{ c.address or 'Pinned on map' }} · {{ c.created_at }}</p>
+      {% if c.completion_image %}
+        <div class="ba">
+          {% if c.image_file %}<figure><img src="{{ url_for('uploads', name=c.image_file) }}" alt="Before"><figcaption>Before</figcaption></figure>{% endif %}
+          <figure><img src="{{ url_for('uploads', name=c.completion_image) }}" alt="After the repair"><figcaption>After · resolved</figcaption></figure>
+        </div>
+      {% elif c.image_file %}<img class="photo" src="{{ url_for('uploads', name=c.image_file) }}" alt="Photo of the reported issue">{% endif %}
+    </div>
+    <div class="card">
+      <h2>Progress</h2>
+      <ol class="timeline">
+        {% for h in history %}<li><strong>{{ h.status }}</strong><span class="muted">{{ h.note }} · {{ h.at }}</span></li>{% endfor %}
+      </ol>
+    </div>
+  </div>
+  <aside class="stack">
+    <div class="card">
+      <div class="ai-head"><span class="spark">✦</span> How the AI classified this</div>
+      <div class="kv"><span>Category</span><strong>{{ c.category }}</strong></div>
+      <div class="kv"><span>Confidence</span><strong>{{ (c.category_confidence * 100)|round|int }}%</strong></div>
+      <div class="kv"><span>Status</span><strong>{{ c.status }}</strong></div>
+      <div class="kv"><span>Department</span><strong>{{ c.department }}</strong></div>
+      {% if team %}<div class="kv"><span>Assigned team</span><strong>{% for m in team %}{{ m.name }}{{ ', ' if not loop.last }}{% endfor %}</strong></div>{% endif %}
+      {% if reasons %}<p class="muted small-text">Why this priority:</p><ul class="reasons">{% for r in reasons %}<li>{{ r }}</li>{% endfor %}</ul>{% endif %}
+      {% if analysis and analysis.status == 'ok' %}
+        <p class="muted small-text">Photo analysis:</p><p>{{ analysis.summary }} (severity {{ analysis.severity }}/5)</p>
+      {% elif c.image_file %}
+        <p class="muted small-text">Photo analysis was not available for this report.</p>
+      {% endif %}
+    </div>
+    {% if c.lat %}<div class="card"><div id="map" data-lat="{{ c.lat }}" data-lng="{{ c.lng }}"></div></div>{% endif %}
+  </aside>
+</section>
+{% endblock %}
+{% block scripts %}
+{% if c.lat %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  const el = document.getElementById('map'); const p = [+el.dataset.lat, +el.dataset.lng];
+  const m = L.map('map').setView(p, 16);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '© OpenStreetMap'}).addTo(m);
+  L.marker(p).addTo(m);
+</script>
+{% endif %}
+{% endblock %}

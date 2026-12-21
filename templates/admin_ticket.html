@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ c.ticket_id }} · Manage · CivicFix{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('admin.dashboard') }}">← Back to dashboard</a></p>
+<section class="split">
+  <div class="stack">
+    <div class="card">
+      <div class="row-between">
+        <div><span class="tag">{{ c.ticket_id }}</span><h1>{{ c.category }} issue</h1></div>
+        <span class="badge p-{{ c.priority|lower }}">{{ c.priority }}</span>
+      </div>
+      <p>{{ c.description }}</p>
+      <p class="muted">{{ c.address or 'Pinned on map' }} · reported by {{ c.citizen_name }}{% if c.citizen_contact %} ({{ c.citizen_contact }}){% endif %} · {{ c.created_at }}</p>
+      {% if c.duplicate_of %}<div class="flash warn">Possible duplicate of <a href="{{ url_for('admin.ticket', ticket_id=c.duplicate_of) }}">{{ c.duplicate_of }}</a></div>{% endif %}
+      {% if linked %}<div class="flash warn">{{ linked|length }} similar report(s) linked: {% for l in linked %}<a href="{{ url_for('admin.ticket', ticket_id=l.ticket_id) }}">{{ l.ticket_id }}</a> {% endfor %}</div>{% endif %}
+      {% if c.image_file %}<img class="photo" src="{{ url_for('uploads', name=c.image_file) }}" alt="Photo of the issue">{% endif %}
+    </div>
+    <div class="card"><h2>History</h2>
+      <ol class="timeline">{% for h in history %}<li><strong>{{ h.status }}</strong><span class="muted">{{ h.note }} · {{ h.at }}</span></li>{% endfor %}</ol>
+    </div>
+  </div>
+  <aside class="stack">
+    <form class="card" method="post" enctype="multipart/form-data" action="{{ url_for('admin.update', ticket_id=c.ticket_id) }}">
+      <h2>Manage</h2>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label class="lbl">Status</label>
+      <select name="status">{% for s in statuses %}<option {{ 'selected' if c.status == s }}>{{ s }}</option>{% endfor %}</select>
+      <label class="lbl">Category <span class="muted">(correcting it teaches the AI)</span></label>
+      <select name="category" {{ 'disabled' if session.user.role != 'admin' }}>{% for k in categories %}<option {{ 'selected' if c.category == k }}>{{ k }}</option>{% endfor %}</select>
+      <label class="lbl">Department</label>
+      <select name="department" {{ 'disabled' if session.user.role != 'admin' }}>{% for d in departments %}<option {{ 'selected' if c.department == d }}>{{ d }}</option>{% endfor %}</select>
+      <label class="lbl">Assign crew / vehicle <span class="muted">({{ c.department }})</span></label>
+      <div class="checks">
+        {% for r in pool %}<label><input type="checkbox" name="resources" value="{{ r.id }}" {{ 'checked' if r.id in assigned }}> {{ '👷' if r.kind == 'Crew' else '🚚' }} {{ r.name }}{% if not r.available %} <span class="muted">(marked busy)</span>{% endif %}</label>
+        {% else %}<p class="muted small-text">No available crews or vehicles for this department.</p>{% endfor %}
+      </div>
+      <label class="lbl">Completion photo <span class="muted">(required to mark Resolved)</span></label>
+      <input type="file" name="completion" accept="image/*">
+      {% if c.completion_image %}<img class="photo" src="{{ url_for('uploads', name=c.completion_image) }}" alt="Completion photo">{% endif %}
+      <label class="lbl">Note for the citizen (optional)</label>
+      <textarea name="note" rows="3" maxlength="300" placeholder="e.g. Crew assigned, repair planned for tomorrow"></textarea>
+      <button class="btn primary big" type="submit">Save changes</button>
+    </form>
+    <div class="card"><div class="kv"><span>AI confidence</span><strong>{{ (c.category_confidence * 100)|round|int }}%{% if c.category_confidence < 0.5 %} <span class="badge p-high">needs review</span>{% endif %}</strong></div>
+      <div class="kv"><span>Last updated</span><strong>{{ c.updated_at }}</strong></div></div>
+  </aside>
+</section>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Resources · CivicFix{% endblock %}
+{% block content %}
+<div class="head"><span class="tag">Admin</span><h1>Crews &amp; vehicles</h1>
+  <p class="muted">Teams that can be assigned to complaints. Mark one as busy to hide it from the assignment list.</p></div>
+<form class="filters card res-form" method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <input name="name" placeholder="Name, e.g. Roads Crew B" required maxlength="60">
+  <select name="kind"><option>Crew</option><option>Vehicle</option></select>
+  <select name="department">{% for d in departments %}<option>{{ d }}</option>{% endfor %}</select>
+  <button class="btn primary" type="submit">Add</button>
+</form>
+<div class="card table-card">
+  <table>
+    <thead><tr><th>Name</th><th>Type</th><th>Department</th><th>Open jobs</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr class="static">
+        <td><strong>{{ r.name }}</strong></td><td>{{ '👷 Crew' if r.kind == 'Crew' else '🚚 Vehicle' }}</td><td>{{ r.department }}</td>
+        <td>{{ r.open_jobs }}</td>
+        <td><span class="badge {{ 'p-low' if r.available else 'p-high' }}">{{ 'Available' if r.available else 'Busy' }}</span></td>
+        <td><form method="post" action="{{ url_for('admin.toggle_resource', resource_id=r.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn small" type="submit">{{ 'Mark busy' if r.available else 'Mark available' }}</button></form></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

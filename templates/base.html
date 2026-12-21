@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}CivicFix{% endblock %}</title>
+  <meta name="description" content="CivicFix helps citizens report local problems and helps authorities fix them faster, with AI.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%235b5bd6'/%3E%3Cstop offset='1' stop-color='%2314b8a6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+  <header class="top">
+    <a class="logo" href="{{ url_for('home') }}"><span class="logo-dot"></span>CivicFix</a>
+    <nav>
+      <a href="{{ url_for('report') }}" class="{{ 'on' if request.endpoint == 'report' }}">Report</a>
+      <a href="{{ url_for('track') }}" class="{{ 'on' if request.endpoint in ('track','ticket') }}">Track</a>
+      {% if session.get('user') %}
+        <a href="{{ url_for('admin.dashboard') }}" class="{{ 'on' if request.endpoint and request.endpoint.startswith('admin.') and request.endpoint not in ('admin.login',) }}">Dashboard</a>
+        {% if session.user.role == 'admin' %}<a href="{{ url_for('admin.resources') }}" class="{{ 'on' if request.endpoint == 'admin.resources' }}">Resources</a>{% endif %}
+        <a href="{{ url_for('admin.logout') }}">Logout</a>
+      {% else %}
+        <a href="{{ url_for('admin.login') }}" class="{{ 'on' if request.endpoint == 'admin.login' }}">Staff</a>
+      {% endif %}
+    </nav>
+  </header>
+  <main class="wrap">
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+      <div class="flash {{ category }}">{{ message }}</div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="foot">
+    <div class="foot-in"><span class="logo"><span class="logo-dot"></span>CivicFix</span>
+      <span>Report. Track. Resolve.</span>
+      <span><a href="{{ url_for('report') }}">Report</a> · <a href="{{ url_for('track') }}">Track</a> · <a href="{{ url_for('admin.login') }}">Staff</a></span></div>
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

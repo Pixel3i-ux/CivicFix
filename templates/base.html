@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <script>/* apply saved or system theme before first paint (prevents a white flash) */
+    (function () { try { var t = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', t); } catch (e) {} })();</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}CivicFix{% endblock %}</title>
   <meta name="description" content="CivicFix helps citizens report local problems and helps authorities fix them faster, with AI.">
@@ -13,7 +16,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
 </head>
 <body>
-  <header class="top">
+  {% block topbar %}<header class="top">
     <a class="logo" href="{{ url_for('home') }}"><span class="logo-dot"></span>CivicFix</a>
     <nav>
       <a href="{{ url_for('report') }}" class="{{ 'on' if request.endpoint == 'report' }}">Report</a>
@@ -25,19 +28,24 @@
       {% else %}
         <a href="{{ url_for('admin.login') }}" class="{{ 'on' if request.endpoint == 'admin.login' }}">Staff</a>
       {% endif %}
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch between light and dark mode" title="Switch theme">
+        <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
     </nav>
-  </header>
-  <main class="wrap">
-    {% for category, message in get_flashed_messages(with_categories=true) %}
+  </header>{% endblock %}
+  <main class="wrap {% block main_class %}{% endblock %}">
+    {% block flashes %}{% for category, message in get_flashed_messages(with_categories=true) %}
       <div class="flash {{ category }}">{{ message }}</div>
-    {% endfor %}
+    {% endfor %}{% endblock %}
     {% block content %}{% endblock %}
   </main>
-  <footer class="foot">
+  {% block footer %}<footer class="foot">
     <div class="foot-in"><span class="logo"><span class="logo-dot"></span>CivicFix</span>
       <span>Report. Track. Resolve.</span>
       <span><a href="{{ url_for('report') }}">Report</a> · <a href="{{ url_for('track') }}">Track</a> · <a href="{{ url_for('admin.login') }}">Staff</a></span></div>
-  </footer>
+  </footer>{% endblock %}
+  <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

@@ -1,0 +1,22 @@
+{% extends "staff_base.html" %}
+{% block title %}Map · CivicFix{% endblock %}
+{% block staff %}
+<div class="head"><span class="tag">{{ pins|length }} open and located</span><h1>Complaints map</h1></div>
+<div class="card">
+  <div class="legend"><span><i style="background:#dc2626"></i>Critical</span><span><i style="background:#ea580c"></i>High</span><span><i style="background:#2563eb"></i>Medium</span><span><i style="background:#16a34a"></i>Low</span></div>
+  <div id="map" class="xl"></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  if (typeof L !== 'undefined') {
+    const pins = {{ pins|tojson }}, colors = {Critical: '#dc2626', High: '#ea580c', Medium: '#2563eb', Low: '#16a34a'};
+    const m = L.map('map').setView({{ map_center|tojson }}, 12);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '© OpenStreetMap'}).addTo(m);
+    const group = L.featureGroup(pins.map(p => L.circleMarker([p.lat, p.lng], {radius: 10, color: '#fff', weight: 2, fillColor: colors[p.p], fillOpacity: .95})
+      .bindPopup(`<b>${p.c}</b> · ${p.p}<br>${p.t}<br><a href="/staff/ticket/${p.t}">Open ticket</a>`)).map(x => x.addTo(m)));
+    if (pins.length) m.fitBounds(group.getBounds().pad(.3), {maxZoom: 15});
+  } else { document.getElementById('map').textContent = 'The map could not be loaded.'; }
+</script>
+{% endblock %}

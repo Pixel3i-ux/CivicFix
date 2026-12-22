@@ -1,0 +1,28 @@
+{% extends "staff_base.html" %}
+{% block title %}Complaints · CivicFix{% endblock %}
+{% block staff %}
+<div class="head"><span class="tag">{{ rows|length }} shown</span><h1>Complaints</h1></div>
+<form class="filters card" method="get">
+  <input name="q" value="{{ q }}" placeholder="Search ID, text or address">
+  <select name="status"><option value="">Any status</option>{% for s in statuses %}<option {{ 'selected' if flt.status == s }}>{{ s }}</option>{% endfor %}</select>
+  <select name="category"><option value="">Any category</option>{% for s in categories %}<option {{ 'selected' if flt.category == s }}>{{ s }}</option>{% endfor %}</select>
+  <select name="priority"><option value="">Any priority</option>{% for s in ['Critical','High','Medium','Low'] %}<option {{ 'selected' if flt.priority == s }}>{{ s }}</option>{% endfor %}</select>
+  <button class="btn primary" type="submit">Filter</button>
+</form>
+<div class="card table-card">
+  <table>
+    <thead><tr><th>Ticket</th><th>Issue</th><th>Priority</th><th>Status</th><th>Department</th><th>Reports</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr onclick="location.href='{{ url_for('admin.ticket', ticket_id=r.ticket_id) }}'">
+        <td><a href="{{ url_for('admin.ticket', ticket_id=r.ticket_id) }}">{{ r.ticket_id }}</a><div class="muted small-text">{{ r.created_at }}</div></td>
+        <td><strong>{{ r.category }}</strong>{% if r.category_confidence < 0.5 %} <span class="badge p-high">review</span>{% endif %}<div class="muted small-text clip">{{ r.description }}</div></td>
+        <td><span class="badge p-{{ r.priority|lower }}">{{ r.priority }}</span></td>
+        <td>{{ r.status }}</td><td>{{ r.department }}</td>
+        <td>{{ 1 + linked.get(r.ticket_id, 0) }}{% if r.duplicate_of %} <span class="badge">duplicate</span>{% endif %}</td>
+      </tr>
+    {% else %}<tr class="static"><td colspan="6" class="muted">No complaints match these filters.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

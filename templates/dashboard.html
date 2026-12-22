@@ -1,11 +1,7 @@
-{% extends "base.html" %}
-{% block title %}Dashboard · CivicFix{% endblock %}
-{% block content %}
-<div class="row-between head">
-  <div><span class="tag">{{ session.user.department or 'All departments' }}</span><h1>Dashboard</h1></div>
-  <span class="muted">Signed in as {{ session.user.username }}</span>
-</div>
-
+{% extends "staff_base.html" %}
+{% block title %}Overview · CivicFix{% endblock %}
+{% block staff %}
+<div class="head"><span class="tag">{{ session.user.department or 'All departments' }}</span><h1>Overview</h1></div>
 <div class="kpis">
   <div class="kpi"><span>Total</span><strong>{{ stats.total }}</strong></div>
   <div class="kpi"><span>New</span><strong>{{ stats.open }}</strong></div>
@@ -13,50 +9,20 @@
   <div class="kpi"><span>Resolved</span><strong>{{ stats.resolved }}</strong></div>
   <div class="kpi alert"><span>Urgent open</span><strong>{{ stats.urgent }}</strong></div>
 </div>
-
-<div class="dash-grid">
-  <div class="card"><h2>Complaints map</h2><div id="map" class="tall"></div></div>
+<div class="dash-grid even">
+  <div class="card"><div class="row-between"><h2>Needs attention</h2><a class="small-text" href="{{ url_for('admin.complaints', priority='Critical') }}">View all</a></div>
+    {% for r in urgent %}
+      <a class="attn" href="{{ url_for('admin.ticket', ticket_id=r.ticket_id) }}">
+        <span class="badge p-{{ r.priority|lower }}">{{ r.priority }}</span>
+        <span class="attn-text"><strong>{{ r.category }}</strong> <span class="muted">· {{ r.description[:70] }}{{ '…' if r.description|length > 70 }}</span></span>
+        <span class="muted small-text">{{ r.status }}</span></a>
+    {% else %}<p class="muted">Nothing urgent is open. Nice work.</p>{% endfor %}
+    {% if stats.review %}<p class="muted small-text review-note">✦ {{ stats.review }} open complaint(s) have a low AI confidence and may need a category check.</p>{% endif %}
+  </div>
   <div class="card"><h2>By category</h2>
     {% set top = by_cat[0].n if by_cat else 1 %}
-    {% for r in by_cat %}
-      <div class="hbar"><span>{{ r.category }}</span><div class="bar"><i style="width: {{ (r.n / top * 100)|round|int }}%"></i></div><b>{{ r.n }}</b></div>
+    {% for r in by_cat %}<div class="hbar"><span>{{ r.category }}</span><div class="bar"><i style="width: {{ (r.n / top * 100)|round|int }}%"></i></div><b>{{ r.n }}</b></div>
     {% else %}<p class="muted">No data yet.</p>{% endfor %}
   </div>
 </div>
-
-<form class="filters card" method="get">
-  <input name="q" value="{{ q }}" placeholder="Search ID, text or address">
-  <select name="status"><option value="">Any status</option>{% for s in statuses %}<option {{ 'selected' if flt.status == s }}>{{ s }}</option>{% endfor %}</select>
-  <select name="category"><option value="">Any category</option>{% for s in categories %}<option {{ 'selected' if flt.category == s }}>{{ s }}</option>{% endfor %}</select>
-  <select name="priority"><option value="">Any priority</option>{% for s in ['Critical','High','Medium','Low'] %}<option {{ 'selected' if flt.priority == s }}>{{ s }}</option>{% endfor %}</select>
-  <button class="btn primary" type="submit">Filter</button>
-</form>
-
-<div class="card table-card">
-  <table>
-    <thead><tr><th>Ticket</th><th>Issue</th><th>Priority</th><th>Status</th><th>Department</th><th>Reports</th></tr></thead>
-    <tbody>
-    {% for r in rows %}
-      <tr onclick="location.href='{{ url_for('admin.ticket', ticket_id=r.ticket_id) }}'">
-        <td><a href="{{ url_for('admin.ticket', ticket_id=r.ticket_id) }}">{{ r.ticket_id }}</a><div class="muted small-text">{{ r.created_at }}</div></td>
-        <td><strong>{{ r.category }}</strong>{% if r.category_confidence < 0.5 %} <span class="badge p-high">review</span>{% endif %}<div class="muted small-text clip">{{ r.description }}</div></td>
-        <td><span class="badge p-{{ r.priority|lower }}">{{ r.priority }}</span></td>
-        <td>{{ r.status }}</td><td>{{ r.department }}</td>
-        <td>{{ 1 + linked.get(r.ticket_id, 0) }}{% if r.duplicate_of %} <span class="badge">duplicate</span>{% endif %}</td>
-      </tr>
-    {% else %}<tr><td colspan="6" class="muted">No complaints match these filters.</td></tr>{% endfor %}
-    </tbody>
-  </table>
-</div>
-{% endblock %}
-{% block scripts %}
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>
-  const pins = {{ pins|tojson }}, colors = {Critical: '#dc2626', High: '#ea580c', Medium: '#2563eb', Low: '#16a34a'};
-  const m = L.map('map').setView({{ map_center|tojson }}, 12);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '© OpenStreetMap'}).addTo(m);
-  const group = L.featureGroup(pins.map(p => L.circleMarker([p.lat, p.lng], {radius: 9, color: '#fff', weight: 2, fillColor: colors[p.p], fillOpacity: .95})
-    .bindPopup(`<b>${p.c}</b> · ${p.p}<br><a href="/staff/ticket/${p.t}">${p.t}</a>`)).map(x => x.addTo(m)));
-  if (pins.length) m.fitBounds(group.getBounds().pad(.3), {maxZoom: 15});
-</script>
 {% endblock %}

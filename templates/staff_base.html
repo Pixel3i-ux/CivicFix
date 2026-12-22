@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block topbar %}{% endblock %}
+{% block footer %}{% endblock %}
+{% block main_class %}wide{% endblock %}
+{% block flashes %}{% endblock %}
+{% block content %}
+{% set ep = request.endpoint %}
+<div class="shell">
+  <div class="scrim" id="scrim"></div>
+  <aside class="sidebar" id="sidebar">
+    <a class="side-brand" href="{{ url_for('home') }}"><span class="logo-dot"></span>CivicFix</a>
+    <div class="side-who"><strong>{{ session.user.username }}</strong>
+      <span class="muted small-text">{{ 'Administrator' if session.user.role == 'admin' else session.user.department }}</span></div>
+    <nav class="side-nav" aria-label="Staff navigation">
+      <span class="side-label">Workspace</span>
+      <a class="side-link {{ 'on' if ep == 'admin.dashboard' }}" href="{{ url_for('admin.dashboard') }}">{{ icon('grid') }}Overview</a>
+      <a class="side-link {{ 'on' if ep in ('admin.complaints', 'admin.ticket') }}" href="{{ url_for('admin.complaints') }}">{{ icon('list') }}Complaints</a>
+      <a class="side-link {{ 'on' if ep == 'admin.map_view' }}" href="{{ url_for('admin.map_view') }}">{{ icon('map') }}Map</a>
+      {% if session.user.role == 'admin' %}<a class="side-link {{ 'on' if ep == 'admin.resources' }}" href="{{ url_for('admin.resources') }}">{{ icon('truck') }}Resources</a>{% endif %}
+      <span class="side-label">Public site</span>
+      <a class="side-link" href="{{ url_for('home') }}">{{ icon('home') }}View website</a>
+      <a class="side-link" href="{{ url_for('report') }}">{{ icon('plus') }}Report page</a>
+      <a class="side-link" href="{{ url_for('track') }}">{{ icon('search') }}Track page</a>
+    </nav>
+    <div class="side-foot">
+      <button class="theme-toggle wide-toggle" id="theme-toggle" type="button" aria-label="Switch between light and dark mode">
+        <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <span>Switch theme</span></button>
+      <a class="side-link" href="{{ url_for('admin.logout') }}">{{ icon('logout') }}Log out</a>
+    </div>
+  </aside>
+  <section class="shell-main">
+    <div class="mobile-bar"><button class="menu-btn" id="menu-btn" type="button" aria-label="Open menu">{{ icon('menu') }}</button><a class="side-brand" href="{{ url_for('home') }}"><span class="logo-dot"></span>CivicFix</a></div>
+    {% for category, message in get_flashed_messages(with_categories=true) %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}
+    {% block staff %}{% endblock %}
+  </section>
+</div>
+{% endblock %}

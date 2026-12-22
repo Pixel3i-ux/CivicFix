@@ -1,7 +1,7 @@
-{% extends "base.html" %}
+{% extends "staff_base.html" %}
 {% block title %}{{ c.ticket_id }} · Manage · CivicFix{% endblock %}
-{% block content %}
-<p><a href="{{ url_for('admin.dashboard') }}">← Back to dashboard</a></p>
+{% block staff %}
+<p><a href="{{ url_for('admin.complaints') }}">← Back to complaints</a></p>
 <section class="split">
   <div class="stack">
     <div class="card">

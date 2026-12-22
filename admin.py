@@ -51,6 +51,26 @@ def logout():
 @admin_bp.route("/")
 @login_required
 def dashboard():
+    """Overview: headline numbers, what needs attention, category chart."""
+    where, params = scope()
+    conn = db.get_db()
+
+    def count(extra="1=1"):
+        return conn.execute(f"SELECT COUNT(*) FROM complaints WHERE {where} AND {extra}", params).fetchone()[0]
+
+    stats = {"total": count(), "open": count("status='Submitted'"), "progress": count("status='In Progress'"),
+             "resolved": count("status='Resolved'"),
+             "urgent": count("status!='Resolved' AND priority IN ('Critical','High')"),
+             "review": count("status!='Resolved' AND category_confidence < 0.5")}
+    urgent = conn.execute(f"SELECT * FROM complaints WHERE {where} AND status != 'Resolved' AND priority IN ('Critical','High') "
+                          "ORDER BY CASE priority WHEN 'Critical' THEN 0 ELSE 1 END, id DESC LIMIT 6", params).fetchall()
+    by_cat = conn.execute(f"SELECT category, COUNT(*) n FROM complaints WHERE {where} GROUP BY category ORDER BY n DESC", params).fetchall()
+    return render_template("dashboard.html", stats=stats, urgent=urgent, by_cat=by_cat)
+
+
+@admin_bp.route("/complaints")
+@login_required
+def complaints():
     where, params = scope()
     q = request.args.get("q", "").strip()
     flt = {k: request.args.get(k, "") for k in ("status", "category", "priority")}
@@ -67,19 +87,18 @@ def dashboard():
                               "WHEN 'Medium' THEN 2 ELSE 3 END, id DESC", args).fetchall()
     linked = dict(conn.execute("SELECT duplicate_of, COUNT(*) FROM complaints WHERE duplicate_of IS NOT NULL "
                                "GROUP BY duplicate_of").fetchall())
+    return render_template("complaints.html", rows=rows, linked=linked, q=q, flt=flt,
+                           categories=classifier.categories(), statuses=db.STATUSES)
 
-    def count(extra="1=1"):
-        return conn.execute(f"SELECT COUNT(*) FROM complaints WHERE {where} AND {extra}", params).fetchone()[0]
 
-    stats = {"total": count(), "open": count("status='Submitted'"), "progress": count("status='In Progress'"),
-             "resolved": count("status='Resolved'"),
-             "urgent": count("status!='Resolved' AND priority IN ('Critical','High')")}
-    by_cat = conn.execute(f"SELECT category, COUNT(*) n FROM complaints WHERE {where} GROUP BY category "
-                          "ORDER BY n DESC", params).fetchall()
-    pins = [{"t": r["ticket_id"], "c": r["category"], "p": r["priority"], "lat": r["lat"], "lng": r["lng"]}
-            for r in rows if r["lat"] is not None]
-    return render_template("dashboard.html", rows=rows, stats=stats, by_cat=by_cat, pins=pins, linked=linked,
-                           q=q, flt=flt, categories=classifier.categories(), statuses=db.STATUSES)
+@admin_bp.route("/map")
+@login_required
+def map_view():
+    where, params = scope()
+    rows = db.get_db().execute(f"SELECT ticket_id, category, priority, lat, lng FROM complaints "
+                               f"WHERE {where} AND lat IS NOT NULL AND status != 'Resolved'", params).fetchall()
+    pins = [{"t": r["ticket_id"], "c": r["category"], "p": r["priority"], "lat": r["lat"], "lng": r["lng"]} for r in rows]
+    return render_template("map.html", pins=pins)
 
 
 def get_ticket_or_404(ticket_id):
